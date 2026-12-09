@@ -82,7 +82,7 @@
 | `USER_TOKEN` | توكن حساب مساعد لقراءة البروفايلات والشارات |
 | `LOADER_API_KEY` | اختياري: مفتاح loader.to للتحميل، ولو فاضي التحميل يشتغل على yt-dlp |
 
-باقي الإعدادات (التوقيت، البادئة، حدود التحميل) قيمها الافتراضية جاهزة في `config.js` وتشتغل بدون أي تعديل.
+باقي الإعدادات (التوقيت، حدود التحميل، الشارات) قيمها الافتراضية جاهزة في `config.js` وتشتغل بدون أي تعديل.
 
 ## الصلاحيات المطلوبة
 
@@ -98,10 +98,11 @@
 
 ## التشغيل
 
-1. Node.js 18.17 أو أحدث.
-2. `npm install`
-3. `cp .env.example .env` بعدين املأ المفاتيح الثلاثة.
-4. `npm start`
+1. `git clone https://github.com/mohamedco-de/enzo-control-bot` وبعدها `cd enzo-control-bot`.
+2. Node.js 18.17 أو أحدث.
+3. `npm install`
+4. `cp .env.example .env` بعدين املأ `BOT_TOKEN` و`ALLOWED_GUILD_ID` و`USER_TOKEN`. و`LOADER_API_KEY` اختياري لو تبي تحميل يوتيوب.
+5. `npm start`
 
 البوت يسجّل أمر `/control` تلقائياً عند التشغيل، وينشر اللوحة بأمر `/control panel`.
 

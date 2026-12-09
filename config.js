@@ -1,5 +1,4 @@
 module.exports = {
-  prefix: process.env.PREFIX || '-',
   brand: 'Control',
 
   // التوقيت، تقدر تغيره من .env بـ TIMEZONE
@@ -16,19 +15,6 @@ module.exports = {
   // لو تبيه يشتغل بكل مكان خلهم فاضيين (وهذا الافتراضي هنا)
   allowedGuildId: process.env.ALLOWED_GUILD_ID || '',
   allowedChannelIds: (process.env.ALLOWED_CHANNEL_IDS || '').split(',').map((x) => x.trim()).filter(Boolean),
-
-  // روم الفيدباك
-  feedbackChannelId: process.env.FEEDBACK_CHANNEL_ID || '',
-
-  // كم ثانية تنتظر اللعبة بالانضمام، اذا ما بدأت بهالوقت تتوقف وتنتهي
-  lobbyTimeout: {
-    duel: 120, // الثنائية (xo, شطرنج, حجره, توصيل)
-    group: 180, // الجماعية
-  },
-
-  // gif يطلع لمن ما عنده نيترو او بوست (لازم رابط مباشر وينتهي بـ .gif)
-  noNitroGif: process.env.NO_NITRO_GIF || '',
-  noBoostGif: process.env.NO_BOOST_GIF || process.env.NO_NITRO_GIF || '',
 
   // شارات النيترو، الاشهر من اول اشتراك
   nitroTiers: [
