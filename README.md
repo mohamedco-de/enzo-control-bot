@@ -4,12 +4,7 @@
 
 الكود كامل وجاهز للتشغيل، وصور البوت مرفقة مع المشروع.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/panel.png">
-    <img src="docs/panel-on-light.png" alt="لوحة التحكم" width="760">
-  </picture>
-</p>
+![لوحة التحكم](docs/panel.png)
 
 ## صور من البوت
 
