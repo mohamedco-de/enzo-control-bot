@@ -1,0 +1,28 @@
+{
+  "name": "enzo-control-bot",
+  "version": "1.1.0",
+  "description": "Enzo Control Bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "optionalDependencies": {
+    "@boubouw/discord-selfbot-v14": "1.0.0"
+  },
+  "dependencies": {
+    "@imgly/background-removal-node": "^1.4.5",
+    "@napi-rs/canvas": "^0.1.70",
+    "discord.js": "^14.22.1",
+    "dotenv": "^16.4.5",
+    "figlet": "^1.8.0",
+    "gifenc": "^1.0.3",
+    "javascript-obfuscator": "^4.1.1",
+    "jsonrepair": "^3.8.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "shoukaku": "^4.1.1"
+  }
+}
