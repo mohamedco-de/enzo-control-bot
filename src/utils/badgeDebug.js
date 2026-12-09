@@ -2,7 +2,7 @@
 // عشان نعرف وش يرجّع ديسكورد فعلياً لشارات الساعات / الألعاب / البث / الهدايا.
 const { AttachmentBuilder } = require('discord.js');
 
-const OWNER_ID = process.env.BADGE_DEBUG_USER_ID || '1251047404636078112';
+const OWNER_ID = process.env.BADGE_DEBUG_USER_ID || '';
 const COOLDOWN = 5 * 60 * 1000; // نفس الحساب ما ينرسل أكثر من مرة كل 5 دقايق
 const last = new Map();
 let client = null;

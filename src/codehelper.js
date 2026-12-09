@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 const config = require('../config');
 const { simpleMessage } = require('./ui');
 
-const CHECKER_CHANNEL = process.env.CODE_CHECKER_CHANNEL_ID || '1543034827341832202';
+const CHECKER_CHANNEL = process.env.CODE_CHECKER_CHANNEL_ID || '';
 const STORE = path.join(__dirname, '..', 'data', 'codechecks.json');
 const KEEP = 100;
 const MAX_CODE = 200000;
@@ -258,7 +258,7 @@ function buildText(userId, res, deleted) {
 async function onMessage(message) {
   if (!message.guild || message.author.bot || message.system) return false;
   if (config.allowedGuildId && message.guildId !== config.allowedGuildId) return false;
-  if (message.channelId !== CHECKER_CHANNEL) return false;
+  if (!CHECKER_CHANNEL || message.channelId !== CHECKER_CHANNEL) return false;
 
   let units;
   try {
