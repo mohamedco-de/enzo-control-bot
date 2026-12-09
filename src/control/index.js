@@ -72,7 +72,7 @@ const PUB = {
 };
 
 // ---------- البنر ----------
-// البنر مستضاف على img.svif.cloud، ينزل مرة وحدة وينكاش
+// البنر ينزل مرة وحدة وينكاش
 let bannerBuf = null;
 async function banner() {
   if (bannerBuf) return bannerBuf;

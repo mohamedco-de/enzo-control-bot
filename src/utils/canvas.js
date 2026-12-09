@@ -17,7 +17,7 @@ function registerFonts() {
 }
 
 const assetCache = new Map();
-// خريطة الصور الثابتة على الاستضافة (img.svif.cloud): الاسم النسبي -> الرابط
+// خريطة الصور الثابتة على الاستضافة: الاسم النسبي -> الرابط
 // الملفات المحلية تُفضل لو موجودة، وإلا تتحمل من الرابط
 let REMOTE = {};
 try { REMOTE = require('./assets.remote.json'); } catch { REMOTE = {}; }

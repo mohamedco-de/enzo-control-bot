@@ -152,7 +152,7 @@ const usageLabel = (tool) => {
   return `${s.uses} uses`;
 };
 
-// image upload (img.svif.cloud, no key needed)
+// رفع الصور (بدون مفتاح)
 const SVIF_ENDPOINT = 'https://img.svif.cloud/api/upload';
 
 async function uploadToSvif(buffer, filename = 'image.png') {
