@@ -73,8 +73,29 @@ const PUB = {
 };
 
 // ---------- البنر ----------
-// البنر مرفوع على img.svif.cloud وينُنشر بالرابط بدل ما يترفع كملف مرفق مع الرسالة
-const BANNER_URL = process.env.PANEL_BANNER_URL || 'https://img.svif.cloud/i/59e3d48d.png';
+// البنر مستضاف على img.svif.cloud، ينزل مرة وحدة وينكاش
+let bannerBuf = null;
+async function banner() {
+  if (bannerBuf) return bannerBuf;
+  const url = C.assetUrl('panel-logo.png');
+  if (url) {
+    try { const r = await fetch(url); if (r.ok) { bannerBuf = Buffer.from(await r.arrayBuffer()); return bannerBuf; } } catch { /* offline */ }
+  }
+  try { bannerBuf = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'panel-logo.png')); } catch { bannerBuf = null; }
+  return bannerBuf;
+}
+
+// صورة التذكرة من الاستضافة (مع كاش)
+let ticketBuf = null;
+async function ticketImage() {
+  if (ticketBuf) return ticketBuf;
+  const url = C.assetUrl('ticket.png');
+  if (url) {
+    try { const r = await fetch(url); if (r.ok) { ticketBuf = Buffer.from(await r.arrayBuffer()); return ticketBuf; } } catch { /* offline */ }
+  }
+  try { ticketBuf = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'ticket.png')); } catch { ticketBuf = null; }
+  return ticketBuf;
+}
 function glyph(g, kind, cx, cy) {
   g.save(); g.translate(cx, cy);
   g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -103,13 +124,14 @@ const BADGE_EMOJI = { nitro: '1580240649364570286', boost: '1580240652610834604'
 for (const k of Object.keys(BADGE_EMOJI)) BADGE_EMOJI[k] = { id: BADGE_EMOJI[k], name: 'badge_' + k };
 // ---------- رسالة اللوحة ----------
 async function panelMessage() {
-  const comps = [new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(BANNER_URL))];
+  const img = await banner();
+  const comps = [new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL('attachment://control-banner.jpg'))];
   for (const m of MENUS) {
     comps.push(new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId(`ctl:menu:${m.id}`).setPlaceholder(m.ph)
         .addOptions(m.opts.map(([label, description, value]) => ({ label, description, value, emoji: BADGE_EMOJI[value] || { id: '1580240646722162880', name: 'menu' } })))));
   }
-  return { flags: MessageFlags.IsComponentsV2, components: comps, allowedMentions: { parse: [] } };
+  return { flags: MessageFlags.IsComponentsV2, components: comps, files: [new AttachmentBuilder(img, { name: 'control-banner.jpg' })], allowedMentions: { parse: [] } };
 }
 
 // ---------- أدوات المودال ----------
@@ -224,18 +246,6 @@ async function decoToGif(assetUrl) {
   } catch (e) { console.warn('[control] deco gif:', e.message); return null; }
 }
 
-
-// صورة التذكرة: تتحمل من الاستضافة مرة وحدة وتنكاش، والملف المحلي احتياط
-let ticketBuf = null;
-async function ticketImage() {
-  if (ticketBuf) return ticketBuf;
-  const url = C.assetUrl('nest-ticket.png');
-  if (url) {
-    try { const r = await fetch(url); if (r.ok) { ticketBuf = Buffer.from(await r.arrayBuffer()); return ticketBuf; } } catch { /* offline */ }
-  }
-  try { ticketBuf = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'nest-ticket.png')); } catch { ticketBuf = null; }
-  return ticketBuf;
-}
 
 // ---------- التذاكر ----------
 const ownerOf = (c) => c.permissionOverwrites.cache.find((o) => o.type === 1 && o.id !== c.client.user.id)?.id;

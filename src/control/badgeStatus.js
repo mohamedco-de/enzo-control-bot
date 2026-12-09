@@ -75,7 +75,7 @@ async function render(kind, st) {
   const K = KINDS[kind];
   const W = 1200; const H = 420;
   const cv = C.createCanvas(W, H); const c = cv.getContext('2d');
-  const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0b1a2c'); bg.addColorStop(1, '#050a12');
+  const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1b1b1b'); bg.addColorStop(1, '#0f0f0f');
   C.rr(c, 0, 0, W, H, 40); c.fillStyle = bg; c.fill();
 
   // الشارة الكبيرة (الحالية، أو الأولى مقفّلة لو ما فيه)
@@ -88,19 +88,19 @@ async function render(kind, st) {
     else c.drawImage(C.lockedImage(bigImg, 190), cx - 95, cy - 95);
   }
   const curLabel = st.cur >= 0 ? st.tiers[st.cur].label : 'Locked';
-  C.text(c, curLabel, cx, 345, { size: 34, weight: 'bold', color: '#5f9be0', align: 'center' });
+  C.text(c, curLabel, cx, 345, { size: 34, weight: 'bold', color: K.color, align: 'center' });
 
   // العنوان والتفاصيل
   const R = W - 60;
   C.text(c, K.title, R, 80, { size: 44, weight: 'bold', align: 'right' });
-  C.text(c, K.tag, R, 118, { size: 20, color: '#dbe9f7', align: 'right' });
-  C.fitText(c, st.line1, R, 180, 760, { size: 28, color: '#dbe9f7', align: 'right' });
-  C.fitText(c, st.line2, R, 224, 760, { size: 26, color: '#8fa9c7', align: 'right' });
+  C.text(c, K.tag, R, 118, { size: 20, color: '#e8e8e8', align: 'right' });
+  C.fitText(c, st.line1, R, 180, 760, { size: 28, color: '#e6e6e6', align: 'right' });
+  C.fitText(c, st.line2, R, 224, 760, { size: 26, color: '#8f8f8f', align: 'right' });
 
   // شريط التقدم
   const bx = 380; const bw = R - bx; const by = 258;
-  C.rr(c, bx, by, bw, 18, 9); c.fillStyle = 'rgba(120,180,240,0.16)'; c.fill();
-  if (st.progress > 0) { C.rr(c, R - bw * st.progress, by, Math.max(18, bw * st.progress), 18, 9); c.fillStyle = '#5f9be0'; c.fill(); }
+  C.rr(c, bx, by, bw, 18, 9); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fill();
+  if (st.progress > 0) { C.rr(c, R - bw * st.progress, by, Math.max(18, bw * st.progress), 18, 9); c.fillStyle = K.color; c.fill(); }
 
   // صفّ كل المستويات
   const n = st.tiers.length; const slot = bw / n; const sz = Math.min(58, slot - 10);
@@ -150,7 +150,7 @@ async function run(i, kind) {
   const noneText = st.cur < 0 ? (NONE[kind] || st.line1 || '').split('\n')[0] : '';
   // شارة العمر: نفس بطاقة الأصل 1800x750
   if (kind === 'age') {
-    const K = { title: 'شارة عمر الحساب', tag: 'ACCOUNT AGE BADGE TRACKER', color: '#9cc3e3' };
+    const K = { title: 'شارة عمر الحساب', tag: 'ACCOUNT AGE BADGE TRACKER', color: '#BEE0A0' };
     const buffer = await badgeCard.render('age', user, st, { kind: K });
     return i.editReply(ephemeral(build([{ image: { buffer, name: 'age-status.png' } }])));
   }

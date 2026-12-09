@@ -89,7 +89,7 @@ async function loadUrl(url) {
 
 // تحميل الصور الثابتة الأساسية مرة وحدة عند التشغيل (البانر، الخلفية، اللوقو، التذكرة)
 // الشارات والأيقونات تتحمل عند الطلب وتنكاش (كاش) أول ما تستخدم
-const PRELOAD = ['nest-bg-wave.png', 'nest-wordmark.png', 'nest-ticket.png', 'info.png'];
+const PRELOAD = ['bg-wave-mono.png', 'logo-shield.png', 'panel-logo.png', 'ticket.png', 'info.png'];
 async function preloadAssets() {
   const t0 = Date.now();
   const rels = PRELOAD.filter((r) => REMOTE[r] || fs.existsSync(path.join(ASSETS, r)));

@@ -274,7 +274,7 @@ async function renderPalette(buf) {
 
   const cv = C.createCanvas(W, H);
   const ctx = cv.getContext('2d');
-  C.drawBackground(ctx, W, H, '#0e1c2e', '#2f6fe4');
+  C.drawBackground(ctx, W, H, '#7c5cff', '#22e5ff');
 
   // العنوان
   C.text(ctx, 'COLOR PALETTE', M, 66, { size: 34, weight: 'bold', color: '#ffffff' });

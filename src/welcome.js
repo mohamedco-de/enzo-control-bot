@@ -2,19 +2,19 @@
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { AttachmentBuilder, MessageFlags } = require('discord.js');
 const path = require('path');
-const fs = require('fs');
 const config = require('../config');
-const C = require('./utils/canvas');
 const DEFAULT_CHANNEL = process.env.WELCOME_CHANNEL_ID || '1578747384542789644';
+const fs = require('fs');
 const CFG_FILE = path.join(__dirname, '..', 'data', 'control.json');
+const C = require('./utils/canvas');
 
-// روم الترحيب: اللي ينضبط بأمر /control setup أولاً، وبعده WELCOME_CHANNEL_ID من .env، وبعده الروم الافتراضي
+// روم الترحيب: من /control setup أولاً، وبعده WELCOME_CHANNEL_ID، وبعده الروم الافتراضي
 function channelIdFor(guildId) {
   try {
     const cfg = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'));
     const id = cfg && cfg[guildId] && cfg[guildId].welcome;
     if (id) return id;
-  } catch { /* أول تشغيل أو الملف مو موجود */ }
+  } catch { /* أول تشغيل */ }
   return DEFAULT_CHANNEL;
 }
 const NO_PING = { parse: [] };
@@ -49,12 +49,16 @@ function ribbon(g, pts, w, c1, c2) {
 async function card(user) {
   const W = 1100, H = 620;
   const c = createCanvas(W, H); const g = c.getContext('2d');
-  // بدون خلفية: الكارد شفاف، بس أمواج Nest
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   // أمواج زرقاء
   ribbon(g, [-40, 470, 260, 80, 760, 560, 1160, 90], 90, '#16365e', '#7fb3ea');
   ribbon(g, [-40, 150, 300, 600, 700, 40, 1160, 520], 70, '#1b4678', '#a9d0f5');
   ribbon(g, [60, 640, 340, 330, 820, 380, 1120, 120], 36, '#0d2748', '#5f9be0');
   ribbon(g, [-20, 330, 380, 20, 640, 640, 1120, 330], 24, '#2b5f9e', '#d7ebff');
+  // تعتيم خفيف للأطراف
+  const vg = g.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 640);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.65)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
   // الأفتار بالنص
   const R = 175, cx = W / 2, cy = H / 2;
   g.save(); g.shadowColor = 'rgba(110,170,255,0.9)'; g.shadowBlur = 40;
@@ -65,9 +69,9 @@ async function card(user) {
     g.drawImage(img, cx - R, cy - R, R * 2, R * 2);
   } catch { g.fillStyle = '#0b1b33'; g.fillRect(cx - R, cy - R, R * 2, R * 2); }
   g.restore();
-  // علامة Nest
+  // علامة Enzo
   try {
-    const m = await C.loadAsset('nest-wordmark.png');
+    const m = await C.loadAsset('logo-shield.png');
     const mw = 220, mh = m.height * (mw / m.width);
     g.drawImage(m, 36, 28, mw, mh);
   } catch {}

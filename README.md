@@ -4,17 +4,17 @@
 
 الكود كامل وجاهز للتشغيل، وكل صور البوت مستضافة على `img.svif.cloud` وتنزل بالرابط وقت الاستخدام.
 
-![لوحة التحكم](https://img.svif.cloud/i/186da8bf.png)
+![لوحة التحكم](https://img.svif.cloud/i/807f9288.png)
 
 ## صور من البوت
 
 | بطاقة البروفايل | بطاقة الشارة |
 | --- | --- |
-| ![بطاقة البروفايل](https://img.svif.cloud/i/b95a9004.png) | ![بطاقة الشارة](https://img.svif.cloud/i/210f7543.png) |
+| ![بطاقة البروفايل](https://img.svif.cloud/i/470eee9e.png) | ![بطاقة الشارة](https://img.svif.cloud/i/67b648cf.png) |
 
-![الترحيب](https://img.svif.cloud/i/a2616487.png)
+![الترحيب](https://img.svif.cloud/i/92685854.png)
 
-![التذكرة](https://img.svif.cloud/i/e3de3664.png)
+![التذكرة](https://img.svif.cloud/i/00319516.png)
 
 ## المميزات
 

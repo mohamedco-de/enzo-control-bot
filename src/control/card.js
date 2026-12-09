@@ -35,46 +35,46 @@ async function renderControlCard(user, opts = {}) {
   const cv = createCanvas(1800, Math.round(H * S)); const c = cv.getContext('2d');
   c.scale(S, S);
   // card
-  const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0b1a2c'); bg.addColorStop(1, '#050a12');
+  const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1b1b1b'); bg.addColorStop(1, '#0f0f0f');
   rr(c, 0, 0, W, H, 46); c.fillStyle = bg; c.fill();
   c.save(); rr(c, 0, 0, W, H, 46); c.clip();
-  const glow = c.createRadialGradient(W * 0.75, 0, 20, W * 0.75, 0, 520); glow.addColorStop(0, 'rgba(70,140,220,0.12)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  const glow = c.createRadialGradient(W * 0.75, 0, 20, W * 0.75, 0, 520); glow.addColorStop(0, 'rgba(255,255,255,0.06)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = glow; c.fillRect(0, 0, W, H); c.restore();
   // left panel
   const SV = opts.server;
   const avUrl = SV ? (SV.icon || 'https://cdn.discordapp.com/embed/avatars/0.png') : user.displayAvatarURL({ extension: 'png', size: 512, forceStatic: true });
   const banUrl = SV ? SV.banner : user.bannerURL?.({ extension: 'png', size: 1024, forceStatic: true });
   const av = await loadImage(avUrl).catch(() => null);
-  const wave = await C.loadAsset('nest-bg-wave.png');
+  const wave = await C.loadAsset('bg-wave-mono.png');
   const ban = banUrl ? await loadImage(banUrl).catch(() => null) : null;
   c.save(); rr(c, 25, 25, 609, 642, 30); c.clip();
   if (ban) cover(c, ban, 25, 25, 609, 642);
   else if (wave) cover(c, wave, 25, 25, 609, 642);
-  else { c.fillStyle = '#0e1d30'; c.fillRect(25, 25, 609, 642); }
-  const mark = await C.loadAsset('nest-wordmark.png');
-  if (mark) { const lh = 104; c.drawImage(mark, 52, 44, lh * mark.width / mark.height, lh); }
+  else { c.fillStyle = '#3a3a3a'; c.fillRect(25, 25, 609, 642); }
+  const mark = await C.loadAsset('logo-shield.png');
+  if (mark) { const lh = 140; c.drawImage(mark, 58, 48, lh * mark.width / mark.height, lh); }
   c.restore();
-  rr(c, 25, 25, 609, 642, 30); c.lineWidth = 2; c.strokeStyle = 'rgba(70,140,220,0.12)'; c.stroke();
+  rr(c, 25, 25, 609, 642, 30); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,0.06)'; c.stroke();
   // avatar
-  c.beginPath(); c.arc(329, 285, 144, 0, Math.PI * 2); c.fillStyle = '#122a45'; c.fill();
+  c.beginPath(); c.arc(329, 285, 144, 0, Math.PI * 2); c.fillStyle = '#2b2b2b'; c.fill();
   if (av) { c.save(); c.beginPath(); c.arc(329, 285, 128, 0, Math.PI * 2); c.clip(); cover(c, av, 201, 157, 256, 256); c.restore(); }
   // name pill
-  rr(c, 176, 518, 310, 130, 34); c.fillStyle = '#122a45'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(120,180,240,0.16)'; c.stroke();
+  rr(c, 196, 518, 266, 102, 30); c.fillStyle = '#232323'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,0.08)'; c.stroke();
   const name = SV ? SV.name : (user.globalName || user.username);
   let fs = 42; c.font = `${fs}px CtlR`; while (c.measureText(name).width > 230 && fs > 20) { fs -= 2; c.font = `${fs}px CtlR`; }
   txt(c, name, 329, 557, `${fs}px CtlN, CtlR`, '#ffffff', 'center');
-  if (SV) txt(c, 'SERVER', 329, 596, '15px CtlM', '#8fa9c7', 'center', '2px'); else txt(c, `@${user.username}`, 329, 596, '22px CtlN, CtlR', '#8fa9c7', 'center');
+  if (SV) txt(c, 'SERVER', 329, 596, '15px CtlM', '#8f8f8f', 'center', '2px'); else txt(c, `@${user.username}`, 329, 596, '22px CtlN, CtlR', '#8f8f8f', 'center');
   // header
   txt(c, SV ? 'معلومات السيرفر' : opts.info ? 'معلومات العضو' : 'بطاقة الحساب', 1587, 92, '40px CtlR', '#ffffff');
-  txt(c, SV ? 'SERVER INFO' : opts.info ? 'USER INFO' : 'PROFILE CARD', 1590, 136, '22px CtlM', '#dbe9f7', 'right', '3px');
+  txt(c, SV ? 'SERVER INFO' : opts.info ? 'USER INFO' : 'PROFILE CARD', 1590, 136, '22px CtlM', '#e8e8e8', 'right', '3px');
   const ageMs = Date.now() - (SV ? SV.created : user.createdTimestamp); const years = Math.floor(ageMs / (365.25 * 86400000));
   const big = years >= 1 ? String(years) : String(Math.max(1, Math.floor(ageMs / (30.44 * 86400000))));
   const big2 = SV ? Number(SV.members || 0).toLocaleString('en-US') : big;
   txt(c, big2, 713, 90, '72px CtlN, CtlR', '#ffffff', 'left');
   const bw = c.measureText(big2).width;
-  txt(c, SV ? 'عضو' : years >= 1 ? 'سنة' : 'شهر', 713 + bw + 16, 82, '22px CtlL', '#8fa9c7', 'left');
-  txt(c, SV ? 'عدد الأعضاء' : 'عمر الحساب', 713 + bw + 16, 112, '18px CtlL', '#6d87a6', 'left');
-  c.fillStyle = 'rgba(120,180,240,0.16)'; c.fillRect(712, 183, 876, 2);
+  txt(c, SV ? 'عضو' : years >= 1 ? 'سنة' : 'شهر', 713 + bw + 16, 82, '22px CtlL', '#8f8f8f', 'left');
+  txt(c, SV ? 'عدد الأعضاء' : 'عمر الحساب', 713 + bw + 16, 112, '18px CtlL', '#6f6f6f', 'left');
+  c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(712, 183, 876, 2);
   // boxes
   const d = new Date(SV ? SV.created : user.createdTimestamp);
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', day: '2-digit', month: 'numeric', year: 'numeric' }).formatToParts(d);
@@ -92,14 +92,14 @@ async function renderControlCard(user, opts = {}) {
     [1160, 368, 429, 133, 'نيترو منذ', '—', 40], [711, 368, 430, 133, 'بوست منذ', '—', 40],
   ];
   for (const [x, y, w, h, label, val, size] of boxes) {
-    rr(c, x, y, w, h, 28); c.fillStyle = 'rgba(60,130,210,0.10)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(120,180,240,0.14)'; c.stroke();
-    txt(c, label, x + w - 26, y + 37, '20px CtlL', '#8fa9c7');
-    txt(c, val, x + w - 26, y + 88, `${size}px ${val === '—' ? 'CtlL' : 'CtlN, CtlR'}`, val === '—' ? '#6d87a6' : '#ffffff');
+    rr(c, x, y, w, h, 28); c.fillStyle = 'rgba(255,255,255,0.045)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,0.07)'; c.stroke();
+    txt(c, label, x + w - 26, y + 37, '20px CtlL', '#8f8f8f');
+    txt(c, val, x + w - 26, y + 88, `${size}px ${val === '—' ? 'CtlL' : 'CtlN, CtlR'}`, val === '—' ? '#6f6f6f' : '#ffffff');
   }
-  c.fillStyle = 'rgba(120,180,240,0.16)'; c.fillRect(712, 532, 876, 2);
+  c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(712, 532, 876, 2);
   if (SV) {
     txt(c, 'رابط الدعوة', 1587, 595, '24px CtlR', '#ffffff');
-    txt(c, SV.link, 1455, 597, '19px CtlN, CtlL', '#6d87a6', 'right');
+    txt(c, SV.link, 1455, 597, '19px CtlN, CtlL', '#6f6f6f', 'right');
     return cv.toBuffer('image/png');
   }
   // badges
@@ -111,7 +111,7 @@ async function renderControlCard(user, opts = {}) {
     imgs = (await Promise.all(files.map((f) => C.loadAsset(`badges/profile/${f}.png`)))).filter(Boolean);
   }
   txt(c, 'الشارات', 1587, 595, '30px CtlR', '#ffffff');
-  if (!imgs.length) txt(c, 'لا توجد شارات', 1455, 597, '20px CtlL', '#6d87a6', 'right');
+  if (!imgs.length) txt(c, 'لا توجد شارات', 1455, 597, '20px CtlL', '#6f6f6f', 'right');
   else {
     let x = 1470;
     for (const im of imgs) { if (x - 36 < 720) break; c.drawImage(im, x - 36, 574, 38, 38); x -= 50; }
