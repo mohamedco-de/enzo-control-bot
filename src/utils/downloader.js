@@ -139,7 +139,14 @@ async function smartDownload(url, limitMB, dir) {
       return await loader.download(url, limitMB, dir);
     } catch (e) {
       console.warn('[download] loader failed, trying yt-dlp:', e.message);
-      return viaYtdlp(url, limitMB, dir);
+      try {
+        return await viaYtdlp(url, limitMB, dir);
+      } catch (e2) {
+        if (!process.env.LOADER_API_KEY) {
+          throw new Error('تحميل يوتيوب يحتاج LOADER_API_KEY في الإعدادات — باقي المواقع تشتغل بدونه');
+        }
+        throw e2;
+      }
     }
   }
   try {
