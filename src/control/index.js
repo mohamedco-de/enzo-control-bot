@@ -26,7 +26,6 @@ const ROOMS = [
   ['ads', 'ads', 'روم الإعلانات (Ads)'], ['inquiry', 'inquiry', 'روم الاستفسارات (inquiry)'],
   ['pub_server', 'server', 'روم نشر السيرفرات'], ['pub_avatar', 'avatar', 'روم نشر الأفتارات'],
   ['pub_store', 'store', 'روم نشر المتاجر'], ['pub_event', 'event', 'روم نشر الفعاليات'], ['pub_tags', 'tags', 'روم نشر التاقات'],
-  ['welcome', 'welcome', 'روم الترحيب (Welcome)'],
 ];
 
 // ---------- تعريف القوائم (نفس خيارات لوحة Control الأصلية) ----------

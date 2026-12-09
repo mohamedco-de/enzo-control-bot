@@ -8,8 +8,7 @@ const { registerFonts } = require('./src/utils/canvas');
 registerFonts();
 require('./src/utils/canvas').preloadAssets().catch((e) => console.warn('[preload]', e.message));
 const control = require('./src/control');
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildInvites], presence: { status: 'online' } });
-require('./src/welcome').init(client);
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages], presence: { status: 'online' } });
 client.once(Events.ClientReady, async (c) => {
   console.log(`[control] logged in as ${c.user.tag}`);
   brand.init(c).catch((e) => console.error('[brand] init:', e));
