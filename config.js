@@ -13,12 +13,12 @@ module.exports = {
   },
 
   // البوت يشتغل بس بهذا السيرفر وهذي الروم
-  // لو تبيه يشتغل بكل مكان خلهم فاضيين
-  allowedGuildId: process.env.ALLOWED_GUILD_ID || '1439008276892221460',
-  allowedChannelIds: (process.env.ALLOWED_CHANNEL_IDS || '1577404341692932106,1559299372431441952').split(',').map((x) => x.trim()).filter(Boolean),
+  // لو تبيه يشتغل بكل مكان خلهم فاضيين (وهذا الافتراضي هنا)
+  allowedGuildId: process.env.ALLOWED_GUILD_ID || '',
+  allowedChannelIds: (process.env.ALLOWED_CHANNEL_IDS || '').split(',').map((x) => x.trim()).filter(Boolean),
 
   // روم الفيدباك
-  feedbackChannelId: process.env.FEEDBACK_CHANNEL_ID || '1559302353868562564',
+  feedbackChannelId: process.env.FEEDBACK_CHANNEL_ID || '',
 
   // كم ثانية تنتظر اللعبة بالانضمام، اذا ما بدأت بهالوقت تتوقف وتنتهي
   lobbyTimeout: {
