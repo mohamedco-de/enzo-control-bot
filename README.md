@@ -82,7 +82,7 @@
 | `BOT_TOKEN` | توكن البوت من Discord Developer Portal → Bot → Reset Token |
 | `ALLOWED_GUILD_ID` | آيدي السيرفر اللي يشتغل فيه البوت |
 | `USER_TOKEN` | توكن حساب مساعد لقراءة البروفايلات والشارات |
-| `LOADER_API_KEY` | اختياري: مفتاح loader.to للتحميل، ولو فاضي التحميل يشتغل على yt-dlp |
+| `LOADER_API_KEY` | مفتاح التحميل من loader.to، موجود جاهز في `.env.example` |
 
 باقي الإعدادات (التوقيت، حدود التحميل، الشارات) قيمها الافتراضية جاهزة في `config.js` وتشتغل بدون أي تعديل.
 
@@ -103,7 +103,7 @@
 1. `git clone https://github.com/mohamedco-de/enzo-control-bot` وبعدها `cd enzo-control-bot`.
 2. Node.js 18.17 أو أحدث.
 3. `npm install`
-4. `cp .env.example .env` بعدين املأ `BOT_TOKEN` و`ALLOWED_GUILD_ID` و`USER_TOKEN`. و`LOADER_API_KEY` اختياري لو تبي تحميل يوتيوب.
+4. `cp .env.example .env` بعدين املأ `BOT_TOKEN` و`ALLOWED_GUILD_ID` و`USER_TOKEN`. مفتاح التحميل موجود في الملف جاهز.
 5. `npm start`
 
 البوت يسجّل أمر `/control` تلقائياً عند التشغيل، وينشر اللوحة بأمر `/control panel`.
