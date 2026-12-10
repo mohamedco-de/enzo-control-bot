@@ -37,7 +37,6 @@ const flags = MessageFlags.IsComponentsV2;
 const ephemeral = MessageFlags.Ephemeral;
 const noMentions = { parse: [], repliedUser: false };
 const attachment = file => ({type:13,file:{url:`attachment://${file}`}});
-const cd = 24 * 60 * 60 * 1000;
 // Keep this module limited to Enzo Test, even if the host bot is in multiple guilds.
 const enabledGuild = () => process.env.DESIGN_STUDIO_GUILD_ID || '';
 function isEnabled(guildId) { return /^\d{17,22}$/.test(enabledGuild()) && guildId === enabledGuild(); }
@@ -62,7 +61,7 @@ const packLines = [
  '**240 تنويع أصلي**، تتوزع على أنواع السيرفرات الأربعة. يتبدّل القالب داخل النوع قبل تكراره.',
  'اختر نوع سيرفرك، ثم اكتب الاسم وحدد اللون.',
  'يصلك البكج بصيغة **ZIP** في الخاص، أو في رد خاص لو رسائلك مقفلة.',
- 'متاح **بكج واحد كل 24 ساعة** لكل عضو داخل السيرفر.'
+ '**بدون حد يومي**، تقدر تصمم بكج جديد وقت ما تحتاج.'
 ];
 const c = (children, color) => ({type:17, ...(color == null ? {} : {accent_color:color}), components:children});
 const text = (content) => ({type:10,content});
@@ -271,14 +270,13 @@ async function handle(i){
    }
    if(action.startsWith('ds:pack:')){
     const type=categoryTypes.find(([k])=>k===action.split(':')[2]);const pal=palettes.find(([k])=>k===i.fields.getStringSelectValues('color')[0]);if(!type||!pal)return true;
-    if((state.users[lock]||0)>Date.now()-cd){await setupError(i,`تقدر تصمم بكج جديد <t:${Math.floor((state.users[lock]+cd)/1000)}:R>.`);return true;}
     await i.deferReply({flags:ephemeral});
     const cycle=`${i.guildId}:${type[0]}`; const variant=(await update(s=>{const n=s.cycles[cycle]||0;s.cycles[cycle]=(n+1)%60;return n;}));
     const {archive,sheet:card}=makePack(name,type[0],pal,variant);
     const file={attachment:archive,name:'server-brand-pack.zip'};let inDm=false;
     try{await i.user.send({content:'بكج هوية السيرفر جاهز.',files:[file],allowedMentions:noMentions});inDm=true;}catch{}
     await i.editReply(payload([c([text(inDm?'**أرسلت البكج في الخاص.**':'**البكج مرفق هنا لأن الخاص مغلق.**'),media('sheet.png','معاينة الهوية'),...(inDm?[]:[attachment(file.name)])]),...stagePost(i,'pack',card,{color:pal[1],type:type[1]})],[{attachment:card,name:'sheet.png'},...(inDm?[]:[file])]));
-    await update(s=>{const cutoff=Date.now()-cd;for(const k of Object.keys(s.users))if(s.users[k]<cutoff)delete s.users[k];s.users[lock]=Date.now();});return true;
+    return true;
    }
   } finally{busy.delete(lock);}
  }catch(e){
