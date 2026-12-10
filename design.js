@@ -15,10 +15,10 @@ const TEXT_FONT = word => /[\u0600-\u06ff]/.test(word) ? AR_FONT : LAT_FONT;
 const d = require('discord.js');
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } = d;
 const categoryTypes = [
- ['avatars','سيرفر افتارات','بكج ناعم لسيرفرات الافتارات والصور'],
- ['community','سيرفر كميونتي وأصدقاء','هوية للسيرفرات العامة والأصدقاء'],
- ['addons','سيرفر ادونس وفايف ام','هوية للإضافات والملحقات وسيرفرات فايف ام'],
- ['store','سيرفر متجر','هوية هندسية تناسب المتاجر']
+ ['avatars','سيرفر افتارات','تصميم بكج ناعم بتموجات حريرية ثلاثية الأبعاد مخصص لسيرفرات الافتارات والصور'],
+ ['community','سيرفر كميونتي وأصدقاء','هوية بصرية فخمة بتموجات ثلاثية الأبعاد تناسب السيرفرات العامة والأصدقاء'],
+ ['addons','سيرفر ادونس وفايف ام','تصميم احترافي ثلاثي الأبعاد مخصص لسيرفرات الفايف ام والساوندات والملحقات'],
+ ['store','سيرفر متجر','بكج تجاري أنيق بستايلات المتاجر الهندسية والخطوط المتداخلة']
 ];
 const palettes = [
  ['mono','أبيض وأسود','#f0f0f2','#8d919a','#131519'],['silver','فضي','#d1d7e1','#8899aa','#161a22'],['ash','رمادي','#c2bab9','#8d7975','#19181b'],
@@ -166,6 +166,7 @@ const pcModal=()=>mod('ds:wall','تصميم خلفية ديسكتوب',[
  input('settings','اللون / الحجم / الموقع',{value:'#F5F6F8 / 140 / center',max:45}),
  {type:18,label:'أو ارفع صورة (PNG/JPEG)',component:{type:19,custom_id:'file',required:false,min_values:0,max_values:1}}
 ]);
+const nameWallModal=()=>mod('ds:wall2','Design Your Wallpaper',[input('name','Your Name (English only / انقلش فقط)',{placeholder:'e.g. Khaled',max:30})]);
 const posts = new Map();
 const nameOf = s=>s.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g,'').trim().slice(0,40);
 const when=(i,test)=>i.memberPermissions?.has(test);
@@ -246,10 +247,10 @@ async function handle(i){
    if(!canSend(channel,i.guild)){await i.editReply('روم التصاميم غير مربوط أو البوت لا يملك صلاحية فيه.');return true;}
    await channel.send(payload(gallerySample(job.kind,job.user,job.option.color,job.option.type),[{name:'preview.png',attachment:job.bytes}]));await i.editReply('تم نشر المعاينة في روم التصاميم.');return true;
   }
-  const pcAction=['ds:pc','ds:help','ds:wall'].includes(action);
+  const pcAction=['ds:pc','ds:help','ds:wall','ds:wall2'].includes(action);
   if (rooms?.[pcAction?'pc':'pack']!==i.channelId) { await setupError(i,'افتح لوحة التصميم من الروم المخصص لها.'); return true; }
   if(i.isButton()&&action==='ds:help'){await setupError(i,'اضغط Design، اكتب الاسم واختر خلفية وتأثير. تقدر ترفع PNG أو JPEG. اكتب إعداداتك بالشكل: #F5F6F8 / 140 / center. المواقع: top، center، left، right.');return true;}
-  if(i.isButton()&&action==='ds:pc'){await i.showModal(pcModal());return true;}
+  if(i.isButton()&&action==='ds:pc'){await i.showModal(nameWallModal());return true;}
   if(i.isStringSelectMenu()&&action==='ds:type'&&categoryTypes.some(([k])=>k===i.values[0])){await i.showModal(packModal(i.values[0]));return true;}
   if(!i.isModalSubmit())return true;
   const name=nameOf(i.fields.getTextInputValue('name'));
@@ -258,6 +259,11 @@ async function handle(i){
   if(busy.has(lock)||busy.size>=3){await setupError(i,'التصميم مشغول الآن. جرّب بعد لحظة.');return true;}
   busy.add(lock);
   try{
+   if(action==='ds:wall2'){
+    await i.deferReply({flags:ephemeral});
+    const bytes=await wallpaper(name,'navy','clean','center',140,'#F5F6F8',null);
+    await i.editReply(payload([c([text('**Wallpaper ready**'),media('wallpaper.png','desktop wallpaper')],accent),...stagePost(i,'pc',bytes)],[{attachment:bytes,name:'wallpaper.png'}]));return true;
+   }
    if(action==='ds:wall'){
     const bg=i.fields.getStringSelectValues('bg')[0],fx=i.fields.getStringSelectValues('effect')[0];
     const controls=i.fields.getTextInputValue('settings').trim().match(/^(#[0-9a-f]{6})\s*\/\s*(\d{2,3})\s*\/\s*(top|center|left|right)$/i);
