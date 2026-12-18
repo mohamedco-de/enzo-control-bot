@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execFile } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
 
@@ -16,6 +16,16 @@ const STAMP = path.join(BIN_DIR, '.updated-musl');
 const COOKIES = path.join(__dirname, '..', '..', 'cookies.txt'); // اختياري (انستا/سناب أحياناً تحتاجه)
 const BIN_URL = `https://github.com/yt-dlp/yt-dlp/releases/latest/download/${MUSL_NAME}`;
 const TIMEOUT_MS = 120000;
+// ffmpeg: اختياري، يستخدمه yt-dlp بس لدمج الصوت مع الفيديو (أعلى جودة).
+// لو مو موجود ننزّل صيغة جاهزة بدل ما يفشل التحميل.
+const FFMPEG = path.join(BIN_DIR, 'ffmpeg');
+let ffmpegCache = null;
+function hasFfmpeg() {
+  if (ffmpegCache !== null) return ffmpegCache;
+  if (fs.existsSync(FFMPEG)) return (ffmpegCache = true);
+  try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore', timeout: 8000 }); ffmpegCache = true; } catch { ffmpegCache = false; }
+  return ffmpegCache;
+}
 
 const busy = new Set();
 let installing = null;
@@ -77,7 +87,11 @@ function parseUrl(text) {
 }
 
 function friendlyError(err) {
+  if (err && err.userMessage) return err.userMessage;
   const s = `${err.stderr || ''} ${err.message || ''}`;
+  if (/needs an API key|LOADER_API_KEY|api-key-required/i.test(s)) {
+    return 'تحميل يوتيوب يحتاج مفتاح LOADER_API_KEY صالح من video-download-api.com. باقي المواقع تشتغل بدونه.';
+  }
   if (/Unsupported URL/i.test(s)) return 'هذا الرابط مو مدعوم.';
   if (/No video formats found|no video could be found/i.test(s)) return 'هذا الرابط ما فيه فيديو (يمكن صورة أو منشور نصي).';
   if (/login|cookies|private|sign in|\bage[- ]restricted|age verification/i.test(s)) return 'هذا المحتوى خاص أو يحتاج تسجيل دخول، ما أقدر أحمله.';
@@ -90,10 +104,14 @@ async function downloadOnce(url, limitMB, dir, fmt) {
   const args = [
     '--no-playlist', '--no-warnings', '-q', '--restrict-filenames',
     '-f', fmt,
-    '--merge-output-format', 'mp4', '--ffmpeg-location', path.join(BIN_DIR, 'ffmpeg'),
     '-o', path.join(dir, '%(id)s.%(ext)s'),
     '--print', 'after_move:filepath',
   ];
+  // الدمج يحتاج ffmpeg. بدونه ما نطلب دمج أصلاً (الصيغ تحت تختار ملف جاهز).
+  if (hasFfmpeg()) {
+    args.push('--merge-output-format', 'mp4');
+    if (fs.existsSync(FFMPEG)) args.push('--ffmpeg-location', FFMPEG);
+  }
   if (fs.existsSync(COOKIES)) args.push('--cookies', COOKIES);
   args.push('--', url);
   const out = await run(args);
@@ -103,8 +121,9 @@ async function downloadOnce(url, limitMB, dir, fmt) {
 }
 
 async function download(url, limitMB, dir) {
-  const fmts = [720, 480, 360, 240, 144].map((h) => 'bv*[height<=' + h + ']+ba[ext=m4a]/b[height<=' + h + ']');
-  fmts.push('best');
+  const merge = hasFfmpeg();
+  const fmts = [720, 480, 360, 240, 144].map((h) => (merge ? 'bv*[height<=' + h + ']+ba[ext=m4a]/b[height<=' + h + ']' : 'b[height<=' + h + ']'));
+  fmts.push(merge ? 'best' : 'b');
   let lastErr;
   for (const f of fmts) {
     try {
@@ -135,15 +154,23 @@ async function smartDownload(url, limitMB, dir) {
   let isYt = false;
   try { isYt = YT_HOST.test(new URL(url).hostname); } catch { /* ignore */ }
   if (isYt) {
+    let loaderErr = null;
     try {
       return await loader.download(url, limitMB, dir);
     } catch (e) {
+      loaderErr = e;
       console.warn('[download] loader failed, trying yt-dlp:', e.message);
       try {
         return await viaYtdlp(url, limitMB, dir);
       } catch (e2) {
+        // يوتيوب صار يطلب مفتاح شخصي: نوضّح السبب بدل خطأ عام
+        if (loaderErr && (loaderErr.code === 'LOADER_KEY' || /api key|api-key-required/i.test(loaderErr.message))) {
+          const msg = 'تحميل يوتيوب يحتاج مفتاح LOADER_API_KEY صالح من video-download-api.com. باقي المواقع تشتغل بدونه.';
+          throw Object.assign(new Error(msg), { userMessage: msg, code: 'LOADER_KEY' });
+        }
         if (!process.env.LOADER_API_KEY) {
-          throw new Error('تحميل يوتيوب يحتاج LOADER_API_KEY في الإعدادات — باقي المواقع تشتغل بدونه');
+          const msg = 'تحميل يوتيوب يحتاج LOADER_API_KEY في الإعدادات — باقي المواقع تشتغل بدونه';
+          throw Object.assign(new Error(msg), { userMessage: msg });
         }
         throw e2;
       }
@@ -162,4 +189,4 @@ async function smartDownload(url, limitMB, dir) {
   }
 }
 
-module.exports = { ensureBinary, maybeUpdate, download, smartDownload, parseUrl, maxMB, friendlyError, busy, run, tmpdir: os.tmpdir };
+module.exports = { ensureBinary, maybeUpdate, download, smartDownload, parseUrl, maxMB, friendlyError, busy, run, hasFfmpeg, tmpdir: os.tmpdir };

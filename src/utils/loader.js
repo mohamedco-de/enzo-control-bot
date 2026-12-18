@@ -27,6 +27,8 @@ async function getJson(url) {
   if (!res.ok) {
     const err = new Error(`loader HTTP ${res.status}: ${(json && json.message) || text.slice(0, 200)}`);
     err.status = res.status;
+    // 403 مع رسالة عن مفتاح API = المفتاح مو صالح/مو موجود (الخدمة صارت تطلب مفتاح شخصي)
+    if (/api.?key/i.test(err.message)) err.code = 'LOADER_KEY';
     throw err;
   }
   if (!json) throw new Error(`loader non-JSON: ${text.slice(0, 200)}`);
