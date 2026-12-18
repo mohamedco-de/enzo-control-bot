@@ -5,7 +5,7 @@ const C = require('../utils/canvas');
 const config = require('../../config');
 
 const MAX_COLORS = 10;   // أقصى عدد ألوان يطلع
-const MERGE_DELTA = 14;  // ألوان أقرب من كذا (ΔE) تندمج بلون واحد عشان ما تتكرر
+const MERGE_DELTA = 26;  // ألوان أقرب من كذا (ΔE) تندمج بلون واحد عشان ما تتكرر (كان 14 ويطلع درجات متشابهة كثيرة)
 const MIN_SHARE = 0.008; // نتجاهل الألوان الي أقل من 0.8% من الصورة
 
 // قياسات البطاقة
