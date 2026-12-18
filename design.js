@@ -2,6 +2,17 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const Zip = require('adm-zip');
+// خطوط المشروع (assets/fonts) — بدونها النص العربي ما ينرسم أبداً لأن sans-serif ما فيه حروف عربية
+(() => {
+  try {
+    const fsx = require('node:fs');
+    const dir = path.join(__dirname, 'assets', 'fonts');
+    for (const f of fsx.readdirSync(dir)) {
+      if (!/\.(ttf|otf)$/i.test(f)) continue;
+      try { GlobalFonts.registerFromPath(path.join(dir, f), f.replace(/\.[^.]+$/, '').split('-')[0]); } catch { /* خط تالف */ }
+    }
+  } catch { /* ما فيه مجلد خطوط */ }
+})();
 const localFonts = (() => { try { const fsx = require('node:fs'); return ['NotoSansArabic-Bold.ttf','NotoSansArabic-Regular.ttf','NotoSans-Bold.ttf'].every(f => fsx.existsSync(path.join(__dirname,'fonts',f))); } catch { return false; } })();
 if (localFonts) {
   GlobalFonts.registerFromPath(path.join(__dirname,'fonts','NotoSansArabic-Bold.ttf'),'Studio Arabic');

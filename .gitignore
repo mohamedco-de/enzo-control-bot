@@ -4,3 +4,8 @@ bin/
 *.log
 logs/
 .npm/
+
+# بيانات وقت التشغيل (تنكتب لحالها)
+data/publish.json
+data/stats.json
+data/reminders.json
