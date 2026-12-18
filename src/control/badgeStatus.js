@@ -35,7 +35,7 @@ function stateFor(kind, user, profile, now = new Date()) {
     const tiers = t.states.map((s) => ({ key: s.key, label: s.label, earned: s.earned }));
     const noun = { nitro: 'النيترو', boost: 'البوست', age: 'الحساب' }[kind];
     if (!since) {
-      const why = kind === 'age' ? 'البوتات ما لها شارة عمر.' : `ما عندك اشتراك ${noun} فعّال.`;
+      const why = kind === 'age' ? (user.bot ? 'البوتات ما لها شارة عمر.' : 'ما قدرت أقرأ تاريخ إنشاء الحساب.') : `ما عندك اشتراك ${noun} فعّال.`;
       return { tiers, cur: -1, line1: why, line2: '', progress: 0 };
     }
     let progress = 1;

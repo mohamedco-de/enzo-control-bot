@@ -123,14 +123,20 @@ const BADGE_EMOJI = { nitro: '1580240649364570286', boost: '1580240652610834604'
 for (const k of Object.keys(BADGE_EMOJI)) BADGE_EMOJI[k] = { id: BADGE_EMOJI[k], name: 'badge_' + k };
 // ---------- رسالة اللوحة ----------
 async function panelMessage() {
+  // البنر اختياري: لو الاستضافة ما رجّعت الصورة ننشر اللوحة بدونها بدل ما يفشل الأمر كله
   const img = await banner();
-  const comps = [new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL('attachment://control-banner.jpg'))];
+  const comps = [];
+  const files = [];
+  if (img) {
+    comps.push(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL('attachment://control-banner.jpg')));
+    files.push(new AttachmentBuilder(img, { name: 'control-banner.jpg' }));
+  }
   for (const m of MENUS) {
     comps.push(new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId(`ctl:menu:${m.id}`).setPlaceholder(m.ph)
         .addOptions(m.opts.map(([label, description, value]) => ({ label, description, value, emoji: BADGE_EMOJI[value] || { id: '1580240646722162880', name: 'menu' } })))));
   }
-  return { flags: MessageFlags.IsComponentsV2, components: comps, files: [new AttachmentBuilder(img, { name: 'control-banner.jpg' })], allowedMentions: { parse: [] } };
+  return { flags: MessageFlags.IsComponentsV2, components: comps, files, allowedMentions: { parse: [] } };
 }
 
 // ---------- أدوات المودال ----------
